@@ -2,8 +2,6 @@
 <h3 align="center">Four-State On-Policy Self-Distillation<br>for Proactive Video Response Timing</h3>
 
 <p align="center">
-  <a href="inference/README.md"><img src="https://img.shields.io/badge/Controller-Qwen3.5--4B-334155" alt="Qwen3.5-4B controller"></a>
-  <a href="training/README.md"><img src="https://img.shields.io/badge/Training-OPSD-0F766E" alt="On-policy self-distillation"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2E8555" alt="MIT License"></a>
 </p>
 
