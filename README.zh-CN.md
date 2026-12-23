@@ -2,6 +2,7 @@
 <h3 align="center">Four-State On-Policy Self-Distillation<br>for Proactive Video Response Timing</h3>
 
 <p align="center">
+  <a href="https://arxiv.org/abs/2612.36752"><img src="https://img.shields.io/badge/arXiv-2612.36752-b31b1b?logo=arxiv&amp;logoColor=white" alt="arXiv: 2612.36752"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2E8555" alt="MIT License"></a>
 </p>
 
