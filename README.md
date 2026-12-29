@@ -1,5 +1,5 @@
 <h1 align="center">Prepare to Commit (P2C)</h1>
-<h3 align="center">Four-State On-Policy Self-Distillation<br>for Proactive Video Response Timing</h3>
+<h3 align="center">Learning When to Respond in Streaming Video<br>by Supervising Silent Actions</h3>
 
 <p align="center">
   <a href="https://arxiv.org/abs/2612.36752"><img src="https://img.shields.io/badge/arXiv-2612.36752-b31b1b?logo=arxiv&amp;logoColor=white" alt="arXiv: 2612.36752"></a>
@@ -15,17 +15,26 @@
 
 ## Overview
 
-**Prepare to Commit (P2C)** trains a 4B video controller to decide when to speak. A lifted kettle might be about to pour, or it might go straight back on the table. Both moments call for silence. A binary label gives the controller the same learning signal for preparing a response and withdrawing it.
+**Prepare to Commit (P2C)** is a framework for learning when to respond in streaming video. Its 4B controller learns what to do while silent and when to trigger a response.
 
-[![P2C training and inference. A student rolls out its own actions, a hinted teacher scores the reached states, and only a commit triggers an answer.](assets/framework.png)](assets/framework.pdf)
+Suppose you ask for an alert when water starts pouring. Someone lifts the kettle and puts it back down without pouring. If the controller started preparing an alert, it should cancel that preparation (`cancel`). If it waited, it should keep waiting (`idle`). **For the same video, the correct action depends on the controller's history.**
 
-**How P2C learns.** The controller first learns from binary timing labels and reviewed four-action examples. During on-policy self-distillation (OPSD), it revisits decisions using its own history. A teacher with the same parameters sees an extra training hint with visual evidence and the action appropriate for that history. The student learns from the teacher's distribution over legal actions. [View Figure 2 (PDF)](assets/framework.pdf)
+<details>
+<summary>Read the paper abstract</summary>
 
-### Highlights
+If an event never occurs, a model that prepares and then cancels receives the same binary timing labels as one that simply waits. Even a fine-grained label can become invalid when the model departs from the reference trajectory. We introduce Prepare to Commit (P2C), a framework for supervising silent actions in streaming video. Its four-state controller can wait, prepare a response, or cancel that preparation. Only `commit` triggers an answer. During on-policy self-distillation (OPSD), we recompute targets from visual annotations and the student's own action history. Given the target and evidence, the model acts as its own teacher. The unhinted student matches the teacher's distribution over legal actions. Across LiveProBench, Omni-MMI, and IPI Bench, P2C-OPSD outperforms continued supervised fine-tuning of the same controller on all eight timing metrics. Distillation also outperforms fitting the recomputed targets directly on six of these metrics. State-guided frame selection and single-pass action decoding reduce median controller latency by 31.7% relative to full-window inference. Code is available at <https://github.com/Zenithwaltzxystus/Prepare-to-Commit>.
 
-- **Four actions, one public response.** `idle` waits, `prep` starts or maintains private work, and `cancel` discards it while keeping the request active. Only `commit` triggers a response, with or without prior preparation.
-- **History changes the target.** When the kettle is put down, the target is `cancel` if preparation is pending and `idle` otherwise. Decision-aware selection revisits mistakes alongside successful decisions.
-- **Efficient streaming.** The controller can retain frames around preparation onset and score four action logits in one pass. The answer model can reuse a prepared prefix after an exact match.
+</details>
+
+[![P2C training and inference. When the kettle goes back down, the target is cancel if preparation is pending and idle otherwise.](assets/framework.png)](assets/framework.pdf)
+
+[View Figure 2 (PDF)](assets/framework.pdf)
+
+### How P2C learns and acts
+
+- **Supervising silent actions.** A silence label constrains the total probability of waiting (`idle`), preparing (`prep`) and, when preparation is pending, canceling (`cancel`). At reviewed moments, visual evidence and action history identify a single target. Only `commit` triggers a response, with or without prior preparation.
+- **On-policy self-distillation (OPSD).** P2C recomputes targets on the student's own trajectories. Decision-aware selection (DAS) prioritizes mistakes such as missed cancellations. The teacher and student share parameters. Only the teacher receives a hint with the annotated evidence and target action. The student learns to match the teacher's distribution over legal actions.
+- **Efficient inference.** The controller keeps frames around the start of preparation and scores all four actions in one pass. The answer model can prefill a bounded prefix, reuse it on an exact match at commitment, or discard it on cancellation.
 
 ## Example
 
@@ -37,7 +46,7 @@
 
 ## Results
 
-Selected timing scores from Table 1 (%). Both continuations start from the same four-state controller and train for 200 updates. ES measures event sensitivity, PA measures proactive alerting, and IPI-PT scores the first response under continuous polling.
+With the **four-state action space held fixed**, P2C-OPSD scores higher than continued supervised fine-tuning on all eight timing metrics across three benchmarks. Both runs start from the same checkpoint and train for 200 updates. Table 1 reports event sensitivity (ES), proactive alerting (PA) and the timing of the first response under continuous polling (IPI-PT), among other metrics. Scores are percentages.
 
 | Controller | LiveProBench ES ↑ | Omni-MMI PA ↑ | IPI Bench PT ↑ |
 | :--- | ---: | ---: | ---: |
@@ -45,7 +54,10 @@ Selected timing scores from Table 1 (%). Both continuations start from the same 
 | + Vanilla SFT | 71.19 | 49.00 | 43.52 |
 | **+ P2C-OPSD** | **74.11** | **57.00** | **44.34** |
 
-Compared with continued SFT, P2C-OPSD gains **2.92**, **8.00** and **0.82** points, respectively. On Omni-MMI PA, **114 of 200** requests receive an on-time alert, up from **98**, even though the controller issues one fewer alert overall.
+Compared with continued SFT, P2C-OPSD gains **2.92**, **8.00** and **0.82** points, respectively. On Omni-MMI PA, it responds on time to **114 of 200** requests, up from **98**, while issuing one fewer alert overall.
+
+- **Distillation vs. hard labels (Table 3).** Both variants recompute targets on their own histories and use the same selection rule. Distilling the teacher's action distribution outperforms fitting the targets directly on **six of eight** timing metrics.
+- **Controller latency (Table 4).** State-guided frame selection and single-pass action decoding reduce median latency from **131.92 ms to 90.09 ms** (31.7%) relative to full-window inference, excluding preprocessing.
 
 ## Quick Start
 
@@ -127,10 +139,12 @@ The command records actions and commit times for one request. For benchmark eval
 
 ```bibtex
 @misc{zhao2026prepare,
-  title  = {Prepare to Commit: Four-State On-Policy Self-Distillation for Proactive Video Response Timing},
-  author = {Wenxuan Zhao and Xiaokun Feng and Rongkang Wang and Duyu Tang and Kaiqi Huang},
-  year   = {2026},
-  url    = {https://github.com/Zenithwaltzxystus/Prepare-to-Commit}
+  title         = {Prepare to Commit: Learning When to Respond in Streaming Video by Supervising Silent Actions},
+  author        = {Wenxuan Zhao and Xiaokun Feng and Rongkang Wang and Kaiqi Huang},
+  year          = {2026},
+  eprint        = {2612.36752},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2612.36752}
 }
 ```
 

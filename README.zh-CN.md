@@ -1,5 +1,5 @@
 <h1 align="center">Prepare to Commit (P2C)</h1>
-<h3 align="center">Four-State On-Policy Self-Distillation<br>for Proactive Video Response Timing</h3>
+<h3 align="center">Learning When to Respond in Streaming Video<br>by Supervising Silent Actions</h3>
 
 <p align="center">
   <a href="https://arxiv.org/abs/2612.36752"><img src="https://img.shields.io/badge/arXiv-2612.36752-b31b1b?logo=arxiv&amp;logoColor=white" alt="arXiv: 2612.36752"></a>
@@ -15,17 +15,26 @@
 
 ## 方法概览
 
-**Prepare to Commit（P2C）** 训练一个 4B 控制模型，让它在持续观察视频时判断何时开口。用户希望在倒水时收到提醒。有人提起水壶，随后又将它放下。两个时刻都应该保持沉默，但前者可以开始准备，后者需要撤销准备。二态标签把这两个时刻都标为“沉默”，模型即使忽略这个变化，也能得到正确的标签。
+**Prepare to Commit（P2C）** 是用于流式视频响应时机学习的框架。它训练一个 4B 控制器，让模型学会在沉默时做什么、何时触发回答。
 
-[![P2C 的训练与在线推理。学生沿自己的动作历史做决策，教师提供带提示的动作分布，只有 commit 会触发回答。](assets/framework.png)](assets/framework.pdf)
+假设你希望在倒水开始时收到提醒。有人提起水壶，没有倒水就把它放下了。如果控制器已经开始准备提醒，此时应当撤销准备（`cancel`）。如果此前一直在等待，此时就应继续等待（`idle`）。**画面完全相同，正确动作取决于控制器此前做过什么。**
 
-**P2C 如何学习。** 控制模型先从二态时机标签和经过审查的四态样本中学习。在同策略自蒸馏（OPSD）阶段，模型沿自己的历史做决策，再根据可见证据和已经采取的动作重新确定监督目标。教师与学生共享参数，教师在训练时额外看到证据和动作提示，学生学习教师在合法动作上的概率分布。[查看论文图 2（PDF）](assets/framework.pdf)
+<details>
+<summary>查看论文摘要（中文）</summary>
 
-### 方法亮点
+如果事件最终没有发生，先准备再取消的模型与始终等待的模型会得到完全相同的二元时机标签。即使标签细化到了具体动作，当模型偏离参考轨迹时，原本的标签也可能失效。我们提出 Prepare to Commit（P2C），一种在流式视频中监督沉默动作的框架。其四态控制器可以等待、准备回答或取消准备，只有 `commit` 会触发回答。在同策略自蒸馏（OPSD）中，我们结合视觉标注和学生自身的动作历史重新计算监督目标。同一个模型在获得目标和证据后充当教师，学生在没有这些提示的情况下学习教师在合法动作上的概率分布。在 LiveProBench、Omni-MMI 和 IPI Bench 的全部八项时机指标上，P2C-OPSD 均优于对同一控制器继续进行监督微调。在其中六项指标上，蒸馏也优于直接拟合重新计算的目标。与使用完整时间窗口进行推理相比，状态引导的选帧与单次前向动作解码使控制器的中位延迟降低了 31.7%。[代码仓库](https://github.com/Zenithwaltzxystus/Prepare-to-Commit)。
 
-- **沉默时也能作出不同决策。** `idle` 等待并保留已有准备，`prep` 开始或维持准备，`cancel` 撤销准备并保留用户请求。只有 `commit` 触发回答，也可以跳过准备直接响应。
-- **同一画面，目标取决于历史。** 水壶放下时，有准备待撤销就选 `cancel`，此前一直在等待就选 `idle`。决策感知采样（DAS）兼顾犯错的时刻和正确决策。
-- **利用准备状态提高推理效率。** 控制模型可以保留准备开始前后的关键帧，一次前向计算四个动作分数。回答模型可以提前处理稳定的输入前缀，在精确匹配时复用计算结果。
+</details>
+
+[![P2C 的训练与在线推理。水壶放下时，若已有准备则应撤销，否则应继续等待。](assets/framework.png)](assets/framework.pdf)
+
+[查看论文图 2（PDF）](assets/framework.pdf)
+
+### P2C 如何学习和推理
+
+- **监督沉默动作。** 二元沉默标签只约束所有合法沉默动作的概率之和，包括等待（`idle`）、准备（`prep`）和有准备时才可执行的撤销（`cancel`）。在经过审查的决策点，视觉标注和动作历史共同确定一个目标动作。只有 `commit` 会触发回答，也可以跳过准备直接响应。
+- **同策略自蒸馏（OPSD）。** P2C 沿学生自己的动作轨迹重新计算监督目标。决策感知采样（DAS）优先选取应当撤销却继续等待等错误决策。教师与学生共享参数，只有教师能看到额外的证据和目标动作提示。学生学习教师在合法动作上的概率分布。
+- **高效推理。** 控制器保留准备开始前后的关键帧，一次前向计算四个动作的分数。回答模型可提前处理长度受限的输入前缀，触发回答时仅在前缀完全匹配的情况下复用，撤销准备时丢弃缓存。
 
 ## 案例
 
@@ -37,7 +46,7 @@
 
 ## 实验结果
 
-下表摘自论文表 1，单位为 %。两组续训从同一四态模型出发，均训练 200 步。ES 衡量事件敏感性，PA 衡量主动提醒是否及时，IPI-PT 评估连续轮询下首次响应的时机。
+在**四态动作空间相同**的条件下，P2C-OPSD 在三个基准的全部八项时机指标上均优于继续监督微调。两组实验从同一检查点出发，均续训 200 步。下表摘自论文表 1，单位为 %。ES 衡量事件敏感性，PA 衡量主动提醒是否及时，IPI-PT 评估连续轮询下首次响应的时机。
 
 | 控制模型 | LiveProBench ES ↑ | Omni-MMI PA ↑ | IPI Bench PT ↑ |
 | :--- | ---: | ---: | ---: |
@@ -46,6 +55,9 @@
 | **+ P2C-OPSD** | **74.11** | **57.00** | **44.34** |
 
 与继续监督微调相比，P2C-OPSD 在三项指标上分别提升 **2.92、8.00 和 0.82** 个百分点。Omni-MMI PA 的 200 个请求中，P2C-OPSD 发出的提醒总数少了 1 次，准时提醒从 **98 次**增加到 **114 次**。
+
+- **蒸馏与硬标签对照（表 3）。** 两组都根据各自的动作历史重算目标，并采用相同的决策筛选规则。与直接拟合目标动作相比，蒸馏教师的动作分布在八项时机指标中有**六项**得分更高。
+- **控制器延迟（表 4）。** 与完整时间窗口推理相比，状态引导的选帧和单次前向动作解码将控制器中位延迟从 **131.92 ms 降至 90.09 ms**，降幅为 31.7%，不含预处理时间。
 
 ## 快速开始
 
@@ -127,10 +139,12 @@ python -m inference.video --id kettle --video kettle.mp4 \
 
 ```bibtex
 @misc{zhao2026prepare,
-  title  = {Prepare to Commit: Four-State On-Policy Self-Distillation for Proactive Video Response Timing},
-  author = {Wenxuan Zhao and Xiaokun Feng and Rongkang Wang and Duyu Tang and Kaiqi Huang},
-  year   = {2026},
-  url    = {https://github.com/Zenithwaltzxystus/Prepare-to-Commit}
+  title         = {Prepare to Commit: Learning When to Respond in Streaming Video by Supervising Silent Actions},
+  author        = {Wenxuan Zhao and Xiaokun Feng and Rongkang Wang and Kaiqi Huang},
+  year          = {2026},
+  eprint        = {2612.36752},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2612.36752}
 }
 ```
 
