@@ -2,10 +2,10 @@
 <h3 align="center">Learning When to Respond in Streaming Video<br>by Supervising Silent Actions</h3>
 
 <p align="center">
-  <a href="https://github.com/Zenithwaltzxystus">Wenxuan&nbsp;Zhao</a><sup>1,2,3</sup>&nbsp;
-  <a href="https://xiaokunfeng.github.io/">Xiaokun&nbsp;Feng</a><sup>1,2</sup>&nbsp;
-  <a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Wang%2C+Rongkang">Rongkang&nbsp;Wang</a><sup>1,2,3</sup>&nbsp;
-  <a href="https://people.ucas.ac.cn/~huangkaiqi?language=en">Kaiqi&nbsp;Huang</a><sup>1,2†</sup><br>
+  Wenxuan&nbsp;Zhao<sup>1,2,3</sup>&nbsp;
+  Xiaokun&nbsp;Feng<sup>1,2</sup>&nbsp;
+  Rongkang&nbsp;Wang<sup>1,2,3</sup>&nbsp;
+  Kaiqi&nbsp;Huang<sup>1,2†</sup><br>
   <sup>1</sup>Institute of Automation, Chinese&nbsp;Academy&nbsp;of&nbsp;Sciences<br>
   <sup>2</sup>University of Chinese Academy of Sciences &nbsp;&nbsp; <sup>3</sup>Zhongguancun&nbsp;Academy<br>
   &thinsp;<sub>† Corresponding author</sub>&thinsp;
