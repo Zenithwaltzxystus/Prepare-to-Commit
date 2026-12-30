@@ -2,17 +2,16 @@
 <h3 align="center">Learning When to Respond in Streaming Video<br>by Supervising Silent Actions</h3>
 
 <p align="center">
-  Wenxuan&nbsp;Zhao<sup>1,2,3</sup>&nbsp;
-  Xiaokun&nbsp;Feng<sup>1,2</sup>&nbsp;
-  Rongkang&nbsp;Wang<sup>1,2,3</sup>&nbsp;
-  Kaiqi&nbsp;Huang<sup>1,2†</sup><br>
-  <sup>1</sup>Institute of Automation, Chinese&nbsp;Academy&nbsp;of&nbsp;Sciences<br>
-  <sup>2</sup>University of Chinese Academy of Sciences &nbsp;&nbsp; <sup>3</sup>Zhongguancun&nbsp;Academy<br>
+  Wenxuan&nbsp;Zhao<sup>1,2,5</sup>&nbsp;&nbsp;Xiaokun&nbsp;Feng<sup>1,2</sup>&nbsp;
+  Rongkang&nbsp;Wang<sup>1,2,5</sup>&nbsp;&nbsp;Zhongyu&nbsp;Shi<sup>3</sup>&nbsp;
+  Chusen&nbsp;Li<sup>4</sup>&nbsp;&nbsp;Kaiqi&nbsp;Huang<sup>1,2†</sup><br>
+  <sup>1</sup>Institute&nbsp;of&nbsp;Automation, Chinese&nbsp;Academy&nbsp;of&nbsp;Sciences &nbsp;&nbsp; <sup>2</sup>University&nbsp;of&nbsp;Chinese&nbsp;Academy&nbsp;of&nbsp;Sciences<br>
+  <sup>3</sup>Peking&nbsp;University &nbsp;&nbsp; <sup>4</sup>Fudan&nbsp;University &nbsp;&nbsp; <sup>5</sup>Zhongguancun&nbsp;Academy<br>
   &thinsp;<sub>† Corresponding author</sub>&thinsp;
 </p>
 
 <p align="center">
-  <img src="assets/institutions.png" width="770" alt="Institute of Automation, Chinese Academy of Sciences · University of Chinese Academy of Sciences · Zhongguancun Academy × Zhongguancun Institute of Artificial Intelligence">
+  <img src="assets/institutions.png" width="690" alt="Institute of Automation, Chinese Academy of Sciences · University of Chinese Academy of Sciences · Peking University · Fudan University · Zhongguancun Academy × Zhongguancun Institute of Artificial Intelligence">
 </p>
 
 <p align="center">
@@ -155,7 +154,7 @@ The command records actions and commit times for one request. For benchmark eval
 ```bibtex
 @misc{zhao2026prepare,
   title         = {Prepare to Commit: Learning When to Respond in Streaming Video by Supervising Silent Actions},
-  author        = {Wenxuan Zhao and Xiaokun Feng and Rongkang Wang and Kaiqi Huang},
+  author        = {Wenxuan Zhao and Xiaokun Feng and Rongkang Wang and Zhongyu Shi and Chusen Li and Kaiqi Huang},
   year          = {2026},
   eprint        = {2612.36752},
   archivePrefix = {arXiv},

@@ -2,17 +2,16 @@
 <h3 align="center">Learning When to Respond in Streaming Video<br>by Supervising Silent Actions</h3>
 
 <p align="center">
-  Wenxuan&nbsp;Zhao<sup>1,2,3</sup>&nbsp;
-  Xiaokun&nbsp;Feng<sup>1,2</sup>&nbsp;
-  Rongkang&nbsp;Wang<sup>1,2,3</sup>&nbsp;
-  Kaiqi&nbsp;Huang<sup>1,2†</sup><br>
-  <sup>1</sup>中国科学院自动化研究所<br>
-  <sup>2</sup>中国科学院大学 &nbsp;&nbsp; <sup>3</sup>北京中关村学院<br>
+  Wenxuan&nbsp;Zhao<sup>1,2,5</sup>&nbsp;&nbsp;Xiaokun&nbsp;Feng<sup>1,2</sup>&nbsp;
+  Rongkang&nbsp;Wang<sup>1,2,5</sup>&nbsp;&nbsp;Zhongyu&nbsp;Shi<sup>3</sup>&nbsp;
+  Chusen&nbsp;Li<sup>4</sup>&nbsp;&nbsp;Kaiqi&nbsp;Huang<sup>1,2†</sup><br>
+  <sup>1</sup>中国科学院自动化研究所 &nbsp;&nbsp; <sup>2</sup>中国科学院大学<br>
+  <sup>3</sup>北京大学 &nbsp;&nbsp; <sup>4</sup>复旦大学 &nbsp;&nbsp; <sup>5</sup>北京中关村学院<br>
   &thinsp;<sub>† 通讯作者</sub>&thinsp;
 </p>
 
 <p align="center">
-  <img src="assets/institutions.png" width="770" alt="中国科学院自动化研究所、中国科学院大学、北京中关村学院 × 中关村人工智能研究院">
+  <img src="assets/institutions.png" width="690" alt="中国科学院自动化研究所、中国科学院大学、北京大学、复旦大学、北京中关村学院 × 中关村人工智能研究院">
 </p>
 
 <p align="center">
@@ -155,7 +154,7 @@ python -m inference.video --id kettle --video kettle.mp4 \
 ```bibtex
 @misc{zhao2026prepare,
   title         = {Prepare to Commit: Learning When to Respond in Streaming Video by Supervising Silent Actions},
-  author        = {Wenxuan Zhao and Xiaokun Feng and Rongkang Wang and Kaiqi Huang},
+  author        = {Wenxuan Zhao and Xiaokun Feng and Rongkang Wang and Zhongyu Shi and Chusen Li and Kaiqi Huang},
   year          = {2026},
   eprint        = {2612.36752},
   archivePrefix = {arXiv},
